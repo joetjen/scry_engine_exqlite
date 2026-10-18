@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Licensed under the Apache License 2.0 (`Apache-2.0`); it was MIT.
+
 ### Fixed
 
 - `SqlCompiler.order_by_item/2` now correctly accepts the `{:field, [column]}`-tagged sort-key shape `scry_core`'s EP1(e) `ORDER BY` widening (`ORDER BY <any expr()> ASC|DESC`, e.g. an upcoming `relevance()` call or `price * quantity`) produces for every real parsed query's own bare-field case -- `Scry.Core.Query.t()`'s own `order_bys` field is now `[{expr(), :asc | :desc}]` rather than `[{[String.t(), ...], :asc | :desc}]`, so a bare `ORDER BY name ASC` compiled from real query text arrived as `{:field, ["name"]}`, not `["name"]`, and fell through to this module's `:error` catch-all -- a real regression that would have rejected *every* pushdown-eligible `ORDER BY`, not just the new expression forms this module still correctly declines (a call, arithmetic, a multi-segment field). The older bare-list shape (`["name"]`, still built directly by some callers, e.g. a hand-constructed `%Query{}` in this package's own test suite) keeps working unchanged, alongside the new tagged shape -- this compiler still gains no general expression-compilation capability; anything else tagged still declines to `{:error, {:unsupported, {:order_by, ...}}}`, exactly as before.
